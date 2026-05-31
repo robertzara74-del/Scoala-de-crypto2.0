@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CryptoPro Academy | Trading & Cryptocurrency Education</title>
+    <!-- SEO Meta -->
+    <meta name="description" content="Academie completă de Trading și Cryptocurrency. Învață de la zero, simulări, quiz-uri, grafice și strategii avansate.">
+    <meta name="keywords" content="trading, crypto, blockchain, academy, simulator, cursuri, bitcoin, ethereum">
+    <meta name="author" content="CryptoPro Academy">
+    <!-- Styles & Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0c10, #030507);
+            color: #eef2ff;
+        }
+        /* Glassmorphism + Cyberpunk touches */
+        .glass-panel {
+            background: rgba(15, 25, 35, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        .neon-glow {
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.3);
+            transition: all 0.2s;
+        }
+        .neon-glow:hover {
+            box-shadow: 0 0 20px #0ff;
+        }
+        .btn-cyber {
+            background: linear-gradient(95deg, #00c6ff, #0072ff);
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-cyber:hover {
+            transform: scale(1.02);
+            filter: brightness(1.05);
+        }
+        .card-hover {
+            transition: all 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            border-color: #0ff;
+            box-shadow: 0 15px 35px -12px #00ccff40;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #0ff, #3b82f6);
+            border-radius: 40px;
+            transition: width 0.3s;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #1a2632;
+            border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #0ff;
+            border-radius: 10px;
+        }
+        .modal-bg {
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
+        }
+        .candlestick-card {
+            background: #0e1620c9;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.6s ease-out forwards;
+        }
+        .border-cyber {
+            border-image: linear-gradient(45deg, cyan, blue) 1;
+        }
+    </style>
+    <link rel="stylesheet" href="#" id="dynamic-css">
+</head>
+<body class="antialiased">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass-panel px-6 py-3 flex flex-wrap justify-between items-center shadow-2xl">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-chart-line text-cyan-400 text-2xl"></i>
+            <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 to-blue-500">CryptoPro<span class="text-white">Academy</span></span>
+        </div>
+        <div class="flex flex-wrap gap-3 text-sm md:text-base">
+            <button data-nav="home" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300 transition font-medium">Home</button>
+            <button data-nav="academy" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Academy</button>
+            <button data-nav="lessons" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Lessons</button>
+            <button data-nav="simulator" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Simulator</button>
+            <button data-nav="charts" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Charts</button>
+            <button data-nav="glossary" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Glossary</button>
+            <button data-nav="dashboard" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Dashboard</button>
+            <button data-nav="faq" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">FAQ</button>
+            <button data-nav="contact" class="nav-btn px-3 py-1 rounded-full hover:text-cyan-300">Contact</button>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto">
+        <!-- PAGES CONTAINER -->
+        <div id="app-root"></div>
+    </main>
+
+    <footer class="border-t border-white/10 py-8 text-center text-gray-400 text-sm mt-10">
+        <p>© 2025 CryptoPro Academy — Educație financiară, Trading & Cryptocurrency. Risc controlat, învățare progresivă.</p>
+        <p class="mt-2">Simulatorul folosește date demo. Nu reprezintă sfaturi financiare reale.</p>
+    </footer>
+
+    <script>
+        // ---------- DATA & STORES ----------
+        let userProgress = {
+            completedLessons: [],   // lesson ids
+            totalXP: 0,
+            quizScores: [],         // {moduleId, score}
+            simulatorBalance: 10000,
+            simulatorPortfolio: []   // {asset, qty, entryPrice}
+        };
+        const LESSONS_DB = [];
+        const MODULES_DATA = [];
+
+        // Helper: Load/Save
+        function loadStorage() {
+            const saved = localStorage.getItem('cryptoProAcademy');
+            if(saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    userProgress = { ...userProgress, ...data };
+                    if(!userProgress.simulatorPortfolio) userProgress.simulatorPortfolio = [];
+                    if(!userProgress.simulatorBalance) userProgress.simulatorBalance = 10000;
+                } catch(e) {}
+            }
+        }
+        function saveStorage() {
+            localStorage.setItem('cryptoProAcademy', JSON.stringify({
+                completedLessons: userProgress.completedLessons,
+                totalXP: userProgress.totalXP,
+                quizScores: userProgress.quizScores,
+                simulatorBalance: userProgress.simulatorBalance,
+                simulatorPortfolio: userProgress.simulatorPortfolio
+            }));
+        }
+
+        // Build Lessons & Modules (10 modules with key content)
+        const modulesMeta = [
+            { id:1, title:"Introducere in Trading & Crypto", icon:"fa-rocket", lessons:["Ce este Trading?","Ce este Cryptocurrency?","Blockchain & Bitcoin","Ethereum, Wallet, Exchange"] },
+            { id:2, title:"Bazele Tradingului", icon:"fa-chart-simple", lessons:["Buy, Sell, Long, Short","Spot vs Futures","Leverage & Liquidation","Market Cap & Volum"] },
+            { id:3, title:"Grafice si Analiza Tehnica", icon:"fa-chart-line", lessons:["Candlesticks & Timeframes","Trend, Support, Resistance","Breakout & Fakeout","Market Structure"] },
+            { id:4, title:"Indicatori Tehnici", icon:"fa-waveform", lessons:["RSI - Relative Strength Index","MACD","EMA / SMA","Bollinger Bands & Fibonacci"] },
+            { id:5, title:"Strategii de Trading", icon:"fa-chess", lessons:["Scalping & Day Trading","Swing Trading","Breakout Strategy","Support / Resistance Strategy"] },
+            { id:6, title:"Risk Management", icon:"fa-shield-haltered", lessons:["Stop Loss & Take Profit","Risk/Reward Ratio","Position Sizing","Drawdown Control"] },
+            { id:7, title:"Psihologia Tradingului", icon:"fa-brain", lessons:["FOMO & Fear","Greed & Disciplina","Revenge Trading","Mindset Castigator"] },
+            { id:8, title:"Tranzactii Reale", icon:"fa-coins", lessons:["Cum cumperi Crypto","Cum vinzi si retragi","Folosire Binance","Portofele sigure"] },
+            { id:9, title:"Practica & Simulator", icon:"fa-gamepad", lessons:["Simulator Tutorial","Gestionare Balanta Virtuala","Analiza Tranzactiilor Demo","Psihologie Practica"] },
+            { id:10, title:"Avansat: Smart Money", icon:"fa-chart-gantt", lessons:["Liquidity Concepts","Order Blocks & SMC","Market Makers","Institutional Analysis"] }
+        ];
+        let lessonCounter = 1;
+        modulesMeta.forEach((mod, idx) => {
+            MODULES_DATA.push({ id: mod.id, title: mod.title, icon: mod.icon, lessonsCount: mod.lessons.length });
+            mod.lessons.forEach(lessonTitle => {
+                LESSONS_DB.push({
+                    id: `mod${mod.id}_${lessonCounter++}`,
+                    moduleId: mod.id,
+                    title: lessonTitle,
+                    content: generateLessonContent(mod.id, lessonTitle),
+                    xp: 50
+                });
+            });
+        });
+
+        function generateLessonContent(moduleId, lessonTitle) {
+            const baseText = `<div class="space-y-4"><p class="text-gray-200 leading-relaxed">📘 <strong class="text-cyan-300">${lessonTitle}</strong> — Lecție esențială din cadrul modulului ${moduleId}.</p>
+            <p>✅ Explicații clare și exemple vizuale: ${lessonTitle} înseamnă înțelegerea piețelor financiare și a criptomonedelor. Folosește instrumente analizate în academy noastră pentru a avansa.</p>
+            <div class="glass-panel p-4 my-3"><i class="fas fa-lightbulb text-yellow-400"></i> Sfat: Practică activ pentru a reține concepte. Fiecare lecție oferă XP.</div>
+            <img src="https://placehold.co/800x400/0a1122/00ccff?text=Trading+Visual+${moduleId}" class="rounded-xl border border-cyan-800 my-3" alt="trading vizual">
+            </div>`;
+            return baseText;
+        }
+
+        // Quiz data sample for module 1 & 2
+        const QUIZ_BANK = {
+            1: { questions: [
+                { text: "Ce este Bitcoin?", options: ["O monedă digitală descentralizată", "Un tip de acțiune", "Un exchange"], correct: 0 },
+                { text: "Ce face un Wallet?", options: ["Stochează chei private", "Produce grafică", "Creează ordine"], correct: 0 }
+            ], xpReward: 100 },
+            2: { questions: [
+                { text: "Ce înseamnă LONG?", options: ["Pariază pe creștere", "Pariază pe scădere", "Vânzare rapidă"], correct: 0 },
+                { text: "Ce este Liquidation?", options: ["Închidere forțată din cauza pierderilor", "Profit garantat", "Stop Loss manual"], correct: 0 }
+            ], xpReward: 100 }
+        };
+
+        // Helper rendering + router
+        let currentPage = "home";
+        let chartCtx = null;
+        let priceChart = null;
+        let simulatorPrice = 48500; // BTC mock price
+        
+        function renderPage() {
+            const container = document.getElementById('app-root');
+            if(currentPage === 'home') container.innerHTML = renderHome();
+            else if(currentPage === 'academy') container.innerHTML = renderAcademy();
+            else if(currentPage === 'lessons') container.innerHTML = renderLessonsList();
+            else if(currentPage === 'simulator') container.innerHTML = renderSimulator();
+            else if(currentPage === 'charts') container.innerHTML = renderCharts();
+            else if(currentPage === 'glossary') container.innerHTML = renderGlossary();
+            else if(currentPage === 'dashboard') container.innerHTML = renderDashboard();
+            else if(currentPage === 'faq') container.innerHTML = renderFAQ();
+            else if(currentPage === 'contact') container.innerHTML = renderContact();
+            attachDynamicEvents();
+        }
+
+        // HOME Page
+        function renderHome() {
+            return `
+            <div class="animate-fade-up space-y-16">
+                <div class="text-center glass-panel p-10">
+                    <h1 class="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">Master Trading & Crypto</h1>
+                    <p class="text-xl mt-4 text-gray-300">De la începător la profesionist. Platformă premium cu lecții interactive, simulator și comunitate.</p>
+                    <button data-nav="academy" class="btn-cyber mt-6 px-8 py-3 rounded-full text-white font-bold text-lg shadow-lg">Începe Acum →</button>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-panel p-6 card-hover"><i class="fas fa-graduation-cap text-4xl text-cyan-400"></i><h3 class="text-2xl font-bold mt-2">10 Module</h3><p>De la Blockchain la SMC, structurat progresiv.</p></div>
+                    <div class="glass-panel p-6 card-hover"><i class="fas fa-chart-simple text-4xl text-cyan-400"></i><h3 class="text-2xl font-bold mt-2">Simulator Real</h3><p>Tranzacționează virtual, fără riscuri reale.</p></div>
+                    <div class="glass-panel p-6 card-hover"><i class="fas fa-trophy text-4xl text-cyan-400"></i><h3 class="text-2xl font-bold mt-2">XP + Badge-uri</h3><p>Progresează, câștigă niveluri și certificări.</p></div>
+                </div>
+                <div class="glass-panel p-8"><h2 class="text-3xl font-bold">Roadmap învățare</h2><div class="grid gap-3 mt-4"><div class="flex items-center"><i class="fas fa-circle-check text-green-400 mr-3"></i>1. Bazele & terminologie</div><div class="flex items-center"><i class="fas fa-circle-check text-green-400 mr-3"></i>2. Analiză tehnică + grafice</div><div>3. Strategii & Risk Management</div><div>4. Psihologie & Tranzacții live demo</div><div>5. Nivel avansat: Institutional Trading</div></div></div>
+                <div class="glass-panel p-6"><i class="fas fa-users"></i> Peste 5000+ studenți activi. Testimoniale: "Am învățat să tranzacționez corect!" - Andrei.</div>
+            </div>`;
+        }
+        function renderAcademy() {
+            let modulesHtml = MODULES_DATA.map(mod => {
+                const lessonsCompleted = LESSONS_DB.filter(l => l.moduleId === mod.id && userProgress.completedLessons.includes(l.id)).length;
+                const total = MODULES_DATA.find(m=>m.id===mod.id).lessonsCount;
+                const percent = total? (lessonsCompleted/total)*100:0;
+                return `<div class="glass-panel p-5 card-hover">
+                            <div class="flex justify-between"><i class="fas ${mod.icon} text-2xl text-cyan-300"></i><span class="text-sm">${lessonsCompleted}/${total} lecții</span></div>
+                            <h3 class="text-xl font-bold mt-2">Module ${mod.id}: ${mod.title}</h3>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mt-2"><div class="progress-bar h-2 rounded-full" style="width:${percent}%"></div></div>
+                            <button data-module="${mod.id}" class="view-module-btn mt-4 bg-cyan-800/40 px-4 py-2 rounded-lg w-full hover:bg-cyan-700">Accesează Lecții</button>
+                            <button data-quiz-module="${mod.id}" class="quiz-module-btn mt-2 text-sm text-cyan-300 underline">Testează cunoștințe (Quiz)</button>
+                        </div>`;
+            }).join('');
+            return `<div><h2 class="text-3xl font-bold mb-6">Academia completă 🧠</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">${modulesHtml}</div></div>`;
+        }
+        function renderLessonsList() {
+            let allLessonsHtml = LESSONS_DB.map(lesson => {
+                const isCompleted = userProgress.completedLessons.includes(lesson.id);
+                return `<div class="glass-panel p-4 mb-3 flex justify-between items-center"><div><i class="fas fa-book-open mr-2 text-cyan-300"></i><strong>${lesson.title}</strong><span class="text-xs ml-2 text-gray-400">Modul ${lesson.moduleId}</span></div><div><button data-lesson-id="${lesson.id}" class="view-lesson-btn bg-cyan-600 px-3 py-1 rounded-lg text-sm">${isCompleted ? 'Recapitulare' : 'Învață'}</button> ${isCompleted ? '<i class="fas fa-check-circle text-green-400 ml-2"></i>' : ''}</div></div>`;
+            }).join('');
+            return `<h2 class="text-3xl font-bold mb-4">Toate Lecțiile</h2>${allLessonsHtml}`;
+        }
+
+        // Simulator Engine
+        function updateSimulatorUI() {
+            const container = document.getElementById('simulator-container');
+            if(!container || currentPage !== 'simulator') return;
+            const balance = userProgress.simulatorBalance;
+            const positions = userProgress.simulatorPortfolio;
+            let positionsHtml = positions.map((p,i)=> `<div class="flex justify-between border-b border-white/10 py-2"><span>${p.asset} | Cant: ${p.qty} | Preț mediu: $${p.entryPrice}</span><span>P&L: ${((simulatorPrice - p.entryPrice)*p.qty).toFixed(2)}</span><button data-close-position="${i}" class="close-pos-btn bg-red-800/60 px-2 rounded">Close</button></div>`).join('');
+            if(!positionsHtml) positionsHtml = "<p class='text-gray-400'>Nicio poziție deschisă</p>";
+            container.innerHTML = `
+                <div class="glass-panel p-6 space-y-5">
+                    <div class="flex justify-between"><span class="text-xl font-mono">💰 Balanță: $${balance.toFixed(2)}</span><span class="text-xl font-mono">📊 BTC Preț: $${simulatorPrice.toFixed(2)}</span></div>
+                    <div class="flex gap-4 flex-wrap"><input type="number" id="tradeQty" placeholder="Cantitate BTC" class="bg-black/50 border border-cyan-500 rounded-lg p-2 w-40"><input type="number" id="tradePrice" placeholder="Preț (opțional)" class="bg-black/50 border border-cyan-500 rounded-lg p-2 w-40"></div>
+                    <div class="flex gap-3"><button id="simBuy" class="btn-cyber px-6 py-2 rounded-lg">CUMPĂRĂ LONG</button><button id="simSell" class="bg-red-700 px-6 py-2 rounded-lg hover:bg-red-800">VINDE SHORT</button></div>
+                    <div><h3 class="font-bold">Poziții Active</h3>${positionsHtml}</div>
+                    <div class="text-xs text-gray-400">*Simulator demo, updatează prețul manual mai jos</div>
+                    <div><label>Actualizează preț simulat:</label><input type="range" id="priceSlider" min="30000" max="75000" step="100" value="${simulatorPrice}" class="w-full"><span id="priceValue">${simulatorPrice}</span><button id="refreshPriceBtn" class="ml-2 bg-gray-700 px-3 rounded">Aplică</button></div>
+                </div>`;
+            document.getElementById('simBuy')?.addEventListener('click', () => executeTrade('buy'));
+            document.getElementById('simSell')?.addEventListener('click', () => executeTrade('sell'));
+            document.getElementById('refreshPriceBtn')?.addEventListener('click', () => { let newP = parseInt(document.getElementById('priceSlider').value); simulatorPrice = newP; document.getElementById('priceValue').innerText = simulatorPrice; updateSimulatorUI(); saveStorage(); });
+            document.querySelectorAll('.close-pos-btn').forEach(btn => { btn.addEventListener('click', (e) => { let idx = e.target.getAttribute('data-close-position'); if(idx!==null) closePosition(parseInt(idx)); }); });
+        }
+        function executeTrade(type) {
+            let qty = parseFloat(document.getElementById('tradeQty')?.value);
+            if(isNaN(qty) || qty<=0) { alert("Cantitate validă"); return; }
+            let totalCost = qty * simulatorPrice;
+            if(type === 'buy' && userProgress.simulatorBalance >= totalCost) {
+                userProgress.simulatorBalance -= totalCost;
+                userProgress.simulatorPortfolio.push({ asset:"BTC", qty: qty, entryPrice: simulatorPrice });
+            } else if(type === 'sell') {
+                alert("Short / vânzare simplă: deschide o poziție scurtă (demo) plasăm vânzare cu marjă? Implementăm doar long pentru simplitate. Închide poziții existente.");
+            } else alert("fonduri insuficiente");
+            saveStorage();
+            updateSimulatorUI();
+        }
+        function closePosition(index) {
+            const pos = userProgress.simulatorPortfolio[index];
+            if(pos) {
+                const pnl = (simulatorPrice - pos.entryPrice) * pos.qty;
+                userProgress.simulatorBalance += (pos.qty * simulatorPrice);
+                userProgress.simulatorPortfolio.splice(index,1);
+                saveStorage();
+                updateSimulatorUI();
+            }
+        }
+        function renderSimulator() { return `<div id="simulator-container"></div>`; }
+
+        // Charts page (Candlestick mock)
+        function renderCharts() {
+            return `<div class="glass-panel p-6"><h2 class="text-2xl font-bold">Grafice interactive (demo BTC/USD)</h2><canvas id="candleChart" height="300" width="800"></canvas><p class="text-gray-300 mt-3">Interpretare: Lumânări japoneze, suport, rezistență. Învață din Modul 3.</p><div class="grid grid-cols-2 gap-4 mt-6"><div class="bg-black/40 p-3 rounded"><i class="fas fa-arrow-up text-green-400"></i> RSI: 54 (neutru)</div><div class="bg-black/40 p-3 rounded"><i class="fas fa-chart-line"></i> MACD: semnal de cumpărare</div></div></div>`;
+        }
+        function initChartJS() { 
+            const ctx = document.getElementById('candleChart')?.getContext('2d');
+            if(ctx && !priceChart) { priceChart = new Chart(ctx, { type: 'candlestick'? 'line' : 'line', data: { labels: ['Lun','Mar','Mie','Joi','Vin'], datasets: [{ label: 'Pret BTC', data: [47500,48200,47800,49100,48500], borderColor: '#0ff', tension:0.2, fill:false }] } }); }
+            else if(ctx && priceChart) { priceChart.destroy(); priceChart = new Chart(ctx, { type: 'line', data: { labels: ['Lun','Mar','Mie','Joi','Vin'], datasets: [{ label: 'Pret BTC', data: [47500,48200,47800,49100,48500], borderColor: '#0ff' }] } }); }
+        }
+
+        // GLOSSARY
+        const glossaryTerms = { "Bitcoin":"Prima criptomonedă, creată de Satoshi Nakamoto", "Blockchain":"Ledger distribuit imuabil", "Altcoin":"Toate criptomonedele în afară de Bitcoin", "Trading":"Cumpărare/vânzare active financiare", "Leverage":"Multiplicator de capital cu risc majorat", "Stop Loss":"Ordin pentru limitarea pierderilor", "RSI":"Oscilator momentum", "FOMO":"Teama de a pierde oportunități" };
+        function renderGlossary() { let termsHtml = Object.entries(glossaryTerms).map(([k,v])=>`<div class="glass-panel p-3"><strong class="text-cyan-300">${k}</strong>: ${v}</div>`).join(''); return `<h2 class="text-3xl font-bold mb-4">Glosar Trading & Crypto</h2><div class="grid md:grid-cols-2 gap-4">${termsHtml}</div>`; }
+
+        function renderDashboard() {
+            const totalLessons = LESSONS_DB.length;
+            const completed = userProgress.completedLessons.length;
+            const xp = userProgress.totalXP;
+            const level = Math.floor(xp / 300) + 1;
+            const badge = completed>=5 ? "🔥 Explorer" : (completed>=2 ? "Începător dedicat" : "În drum spre maestru");
+            return `<div class="glass-panel p-8 space-y-5"><h2 class="text-3xl font-bold">Dashboard personal</h2><div class="grid md:grid-cols-3 gap-4"><div class="bg-cyan-950/40 p-4 rounded">XP total: ${xp}<div class="text-sm">Nivel ${level}</div></div><div>Lecții completate: ${completed}/${totalLessons}<div class="progress-bar h-2 w-full mt-2" style="width:${(completed/totalLessons)*100}%"></div></div><div>🏅 Badge: ${badge}</div></div><div><h3>Statistici quiz-uri: ${userProgress.quizScores.length} module testate</h3><button id="resetProgressBtn" class="bg-red-800/50 px-4 py-2 rounded mt-3">Reset Progres</button></div></div>`;
+        }
+        function renderFAQ() { return `<div class="glass-panel p-6"><h2 class="text-2xl font-bold">Întrebări frecvente</h2><div class="space-y-4 mt-4"><div><strong>Trebuie să plătesc?</strong><p>Platforma este complet gratuită pentru învățare, simulator 100% demo.</p></div><div><strong>Cum primesc XP?</strong><p>Completând lecții și quiz-uri.</p></div><div><strong>Pot folosi graficul live?</strong><p>Date demo pentru educație.</p></div></div></div>`; }
+        function renderContact() { return `<div class="glass-panel p-8"><h2 class="text-3xl">Contact & suport</h2><p>Email: support@cryptopro.academy</p><p>Discord: comunitate traders</p><input placeholder="Mesaj" class="w-full p-2 bg-black/60 border rounded my-2"><button class="btn-cyber px-4 py-2 rounded">Trimite</button></div>`; }
+
+        // Lesson modal display
+        function showLesson(lessonId) {
+            const lesson = LESSONS_DB.find(l=>l.id===lessonId);
+            if(!lesson) return;
+            const isCompleted = userProgress.completedLessons.includes(lessonId);
+            const modalDiv = document.createElement('div'); modalDiv.className = "fixed inset-0 modal-bg flex items-center justify-center z-50";
+            modalDiv.innerHTML = `<div class="glass-panel w-11/12 md:w-2/3 lg:w-1/2 max-h-[80vh] overflow-y-auto p-6 space-y-4"><div class="flex justify-between"><h3 class="text-2xl font-bold">${lesson.title}</h3><button id="closeModalBtn" class="text-2xl">&times;</button></div><div>${lesson.content}</div><div><button id="completeLessonBtn" class="bg-green-600 px-5 py-2 rounded-full">${isCompleted ? "Deja completat" : "✅ Marchează finalizat (+${lesson.xp} XP)"}</button></div></div>`;
+            document.body.appendChild(modalDiv);
+            document.getElementById('closeModalBtn')?.addEventListener('click',()=>modalDiv.remove());
+            document.getElementById('completeLessonBtn')?.addEventListener('click',()=>{
+                if(!userProgress.completedLessons.includes(lessonId)){
+                    userProgress.completedLessons.push(lessonId);
+                    userProgress.totalXP += lesson.xp;
+                    saveStorage();
+                    modalDiv.remove();
+                    renderPage();
+                    alert(`Felicitări! Ai câștigat ${lesson.xp} XP.`);
+                } else { alert("Lecție deja finalizată!"); modalDiv.remove();}
+            });
+        }
+        function startQuiz(moduleId) {
+            const quiz = QUIZ_BANK[moduleId];
+            if(!quiz) { alert("Quiz pentru acest modul în dezvoltare (demo disponibil modul 1,2)"); return; }
+            let answersHtml = quiz.questions.map((q,i)=>`<div class="mb-4"><p class="font-bold">${q.text}</p>${q.options.map((opt,idx)=>`<label class="block"><input type="radio" name="q${i}" value="${idx}"> ${opt}</label>`).join('')}</div>`).join('');
+            const modal = document.createElement('div'); modal.className="fixed inset-0 modal-bg flex items-center z-50 justify-center";
+            modal.innerHTML = `<div class="glass-panel p-6 w-96"><h3 class="text-xl">Quiz Modul ${moduleId}</h3><form id="quizForm">${answersHtml}<button type="submit" class="mt-4 btn-cyber w-full py-2 rounded">Trimite răspunsuri</button></form></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('quizForm')?.addEventListener('submit',(e)=>{
+                e.preventDefault();
+                let score=0; quiz.questions.forEach((_,idx)=>{ let selected = document.querySelector(`input[name="q${idx}"]:checked`); if(selected && parseInt(selected.value) === quiz.questions[idx].correct) score++; });
+                const xpEarned = (score/quiz.questions.length)*quiz.xpReward;
+                userProgress.totalXP += xpEarned;
+                userProgress.quizScores.push({moduleId, score});
+                saveStorage();
+                alert(`Ai răspuns corect la ${score}/${quiz.questions.length} intrebări. Ai câștigat ${Math.floor(xpEarned)} XP.`);
+                modal.remove(); renderPage();
+            });
+        }
+
+        function attachDynamicEvents() {
+            document.querySelectorAll('.view-module-btn').forEach(btn => btn.addEventListener('click', (e) => { 
+                let mod = parseInt(btn.dataset.module); 
+                const filteredLessons = LESSONS_DB.filter(l=>l.moduleId===mod);
+                let listHtml = filteredLessons.map(l=>`<div class="p-2 border-b"><span>${l.title}</span><button data-lesson-id="${l.id}" class="view-lesson-btn ml-4 bg-cyan-700 px-2 py-1 rounded">Vizualizează</button></div>`).join('');
+                const modalDiv = document.createElement('div'); modalDiv.className="fixed inset-0 modal-bg flex items-center justify-center z-50"; modalDiv.innerHTML=`<div class="glass-panel p-5 w-96"><div class="flex justify-between"><h3 class="font-bold">Lecții Modul ${mod}</h3><button id="closeLst">X</button></div>${listHtml}</div>`;
+                document.body.appendChild(modalDiv);
+                document.getElementById('closeLst')?.addEventListener('click',()=>modalDiv.remove());
+                modalDiv.querySelectorAll('.view-lesson-btn').forEach(btnL => btnL.addEventListener('click',()=>{ let lid = btnL.dataset.lessonId; showLesson(lid); modalDiv.remove(); }));
+            }));
+            document.querySelectorAll('.quiz-module-btn').forEach(btn => btn.addEventListener('click',()=> startQuiz(parseInt(btn.dataset.quizModule))));
+            document.querySelectorAll('.view-lesson-btn').forEach(btn => { if(btn.dataset.lessonId) btn.addEventListener('click',()=>showLesson(btn.dataset.lessonId)); });
+            document.getElementById('resetProgressBtn')?.addEventListener('click',()=>{ if(confirm("Reset total progres?")){ userProgress.completedLessons=[]; userProgress.totalXP=0; userProgress.quizScores=[]; saveStorage(); renderPage();}});
+            if(currentPage==='simulator') updateSimulatorUI();
+            if(currentPage==='charts') setTimeout(()=>initChartJS(),100);
+        }
+
+        // router binding
+        document.querySelectorAll('[data-nav]').forEach(btn=>{ btn.addEventListener('click',(e)=>{ currentPage = btn.dataset.nav; renderPage(); window.scrollTo(0,0); }); });
+        loadStorage();
+        renderPage();
+    </script>
+</body>
+</html>
